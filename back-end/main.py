@@ -1,39 +1,43 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends, HTTPException
+from sqlalchemy.orm import Session
 from typing import List, Optional
+
+from models import models
+import schemas
+from database import SessionLocal, engine
+
+
+models.Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI(
     title='Wiki Fans API',
     description='API para informações sobre personagens da série the big bang theory',
-    version='0.1.0'
+    version='0.2.0'
 )
 
-fake_db = [
-    {
-        "id": 1,
-        "nome": "Walter White",
-        "historia": "Professor de química que vira produtor de metanfetamina.",
-        "imagem": "https://url-da-imagem.com/walter.jpg"
-    },
-    {
-        "id": 2,
-        "nome": "Jesse Pinkman",
-        "historia": "Ex-aluno que vira parceiro de crime.",
-        "imagem": "https://url-da-imagem.com/jesse.jpg"
-    }
-]
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
-@app.get('/')
-def read_root():
-    return {"message": "Welcome to the Breaking Bad API"}
+@app.post('/personagens/', response_model=schemas.Personagem)
+def criar_personagem(personagem: schemas.PersonagemCreate, db: Session = Depends(get_db)):
+    db_personagem = models.Personagem(**personagem.model_dump())
+    db.add(db_personagem)
+    db.commit()
+    db.refresh(db_personagem)
+    return db_personagem
 
-@app.get('/characters')
-def listar_personagens():
-    return fake_db
+@app.get('/personagens/{character_id}')
+def listar_personagem(skip: int=0, limit: int=100, db: Session = Depends(get_db)):
+    return db.query(models.Personagem).offset(skip).limit(limit).all()
 
-@app.get('/characters/{character_id}')
-def obter_personagem(character_id: int):
-    for character in fake_db:
-        if character['id'] == character_id:
-            return character
-    return {"error": "Character not found"}
+@app.get('/personagens/{personagem_id}', response_model=schemas.Personagem)
+def obter_personagem(personagem_id: int, db: Session = Depends(get_db)):
+    personagem = db.query(models.Personagem).filter(models.Personagem.id == personagem_id).first()
+    if personagem is None:
+        raise HTTPException(status_code=404, detail="Personagem não encontrado")
+    return personagem
