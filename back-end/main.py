@@ -1,6 +1,7 @@
 from fastapi import FastAPI,Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Optional
+from fastapi.middleware.cors import CORSMiddleware
 
 from models import models
 import schemas
@@ -14,6 +15,19 @@ app = FastAPI(
     title='Wiki Fans API',
     description='API para informações sobre personagens da série the big bang theory',
     version='0.2.0'
+)
+
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 def get_db():
