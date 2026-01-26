@@ -3,10 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
     ArrowLeft, Atom, Briefcase, Heart,
-    Users, GraduationCap, ExternalLink,
-    Brain, Lightbulb, Camera, Database
+    Users, ExternalLink, Brain, Lightbulb,
+    Camera, Database
 } from 'lucide-react';
 import api from '../services/api';
+
+// IMPORTAR O NOVO COMPONENTE
+import GalleryModal from '../components/GalleryModal';
 
 const Detalhes = () => {
     const { id } = useParams();
@@ -15,10 +18,12 @@ const Detalhes = () => {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('bio');
 
+    // O estado continua aqui, pois é a Página que diz SE o modal abre ou não
+    const [selectedImgIndex, setSelectedImgIndex] = useState(null);
+
     useEffect(() => {
         api.get(`/personagens/${id}`)
             .then(response => {
-                console.log("Dados recebidos:", response.data);
                 setPersonagem(response.data);
                 setLoading(false);
             })
@@ -28,15 +33,11 @@ const Detalhes = () => {
             });
     }, [id]);
 
-
     const safeList = (data) => {
         if (!data) return [];
-
         if (Array.isArray(data)) return data;
-
         if (typeof data === 'string') {
             const text = data.trim();
-
             if (text.startsWith('[') && text.endsWith(']')) {
                 try {
                     const jsonFixed = text.replace(/'/g, '"');
@@ -45,11 +46,8 @@ const Detalhes = () => {
                     return text.replace(/[\[\]"]/g, '').split(',').map(s => s.trim());
                 }
             }
-
             if (text.includes('\n')) return text.split('\n').filter(s => s.trim());
-
             if (text.includes(';')) return text.split(';').filter(s => s.trim());
-
             return [text];
         }
         return [];
@@ -66,7 +64,6 @@ const Detalhes = () => {
 
     if (!personagem) return <div className="text-white p-10">Personagem não encontrado.</div>;
 
-
     const gallery = safeList(personagem.gallery);
     const personality = safeList(personagem.personality);
     const trivia = safeList(personagem.trivia);
@@ -80,6 +77,14 @@ const Detalhes = () => {
             className="min-h-screen text-gray-100 p-4 md:p-8 font-sans overflow-x-hidden"
             style={{ background: "radial-gradient(circle at center, #111827 0%, #000000 100%)" }}
         >
+            {/* --- USANDO O COMPONENTE NOVO (LIMPO E ELEGANTE) --- */}
+            <GalleryModal
+                gallery={gallery}
+                selectedIndex={selectedImgIndex}
+                setSelectedIndex={setSelectedImgIndex}
+                onClose={() => setSelectedImgIndex(null)}
+            />
+
             <motion.button
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
@@ -94,7 +99,7 @@ const Detalhes = () => {
 
                 <motion.div initial={{ x: -50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="lg:col-span-3 space-y-6">
                     <div className="bg-gray-900/60 backdrop-blur-md border border-gray-700 rounded-2xl overflow-hidden p-3 shadow-2xl relative group">
-                        <div className="absolute top-0 left-0 w-full h-1 bg-blue-500/50 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-[scan_4s_linear_infinite]"></div>
+                        <div className="absolute top-0 left-0 w-full h-1 bg-blue-500/50 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-scan"></div>
                         <div className="aspect-3/4 rounded-xl overflow-hidden relative">
                             <img src={personagem.image_url} alt={personagem.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                             <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black via-black/80 to-transparent p-4 pt-10">
@@ -103,7 +108,6 @@ const Detalhes = () => {
                             </div>
                         </div>
                     </div>
-
                     <div className="bg-gray-900/40 border border-gray-800 rounded-xl p-5 space-y-4">
                         <div>
                             <h3 className="flex items-center gap-2 text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">
@@ -115,7 +119,6 @@ const Detalhes = () => {
                                 ))}
                             </ul>
                         </div>
-
                         {nicknamesList.length > 0 && (
                             <div>
                                 <h3 className="flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">
@@ -134,6 +137,7 @@ const Detalhes = () => {
                 </motion.div>
 
                 <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="lg:col-span-6 space-y-6">
+                
                     <div className="border-b border-gray-800 pb-4 mb-6">
                         <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-linear-to-r from-white via-gray-200 to-gray-500 mb-2 font-mono">
                             {personagem.name}
@@ -230,10 +234,18 @@ const Detalhes = () => {
                         <h3 className="flex items-center justify-between text-sm font-bold text-gray-400 uppercase tracking-widest mb-4 border-b border-gray-800 pb-2">
                             <span>Galeria</span> <Camera className="w-4 h-4" />
                         </h3>
+                        
                         <div className="grid grid-cols-2 gap-2 max-h-150 overflow-y-auto pr-1 custom-scrollbar">
                             {gallery.length > 0 ? gallery.map((imgUrl, idx) => (
-                                <div key={idx} className="aspect-square rounded-lg overflow-hidden border border-gray-800 relative group cursor-pointer">
+                                <div
+                                    key={idx}
+                                    onClick={() => setSelectedImgIndex(idx)}
+                                    className="aspect-square rounded-lg overflow-hidden border border-gray-800 relative group cursor-pointer"
+                                >
                                     <img src={imgUrl} alt="Galeria" className="w-full h-full object-cover group-hover:scale-110 transition-transform opacity-70 group-hover:opacity-100" loading="lazy" />
+                                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                        <Camera className="text-yellow-400 w-6 h-6" />
+                                    </div>
                                 </div>
                             )) : <div className="col-span-2 text-center text-gray-600 text-xs py-10">Sem imagens extras.</div>}
                         </div>
