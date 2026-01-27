@@ -121,3 +121,6 @@ A API foi construída seguindo os padrões RESTful. Abaixo estão as principais 
 | `GET` | `/` | **Health Check:** Verifica se a API está online e respondendo. | `https://wikifans.onrender.com/` |
 | `GET` | `/personagens` | **Listar Todos:** Retorna um array com o resumo de todos os personagens cadastrados. | `https://wikifans.onrender.com/personagens` |
 | `GET` | `/personagens/{personagem_id}` | **Detalhes:** Busca um personagem específico. Aceita tanto o **ID** (numérico) quanto o **Slug** (texto). | `/personagens/1`
+
+## Autor
+Desenvolvido por Pablo Miguel Dias Ortiz.
