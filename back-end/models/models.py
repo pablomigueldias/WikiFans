@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, JSON
 from database import Base
 
 
@@ -6,23 +6,32 @@ class Personagem(Base):
     __tablename__ = "personagens"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-
-    bio = Column(Text)
+    # ID legível (ex: sheldon_cooper)
+    slug = Column(String, unique=True, index=True)
+    name = Column(String)
     image_url = Column(String)
-    occupation = Column(String)
     wiki_link = Column(String)
 
-    # Listas simples (armazenadas como texto separado por ponto e vírgula)
-    nicknames = Column(Text)
-    family = Column(Text)
-    relationships = Column(Text)
-    education = Column(Text)
+    # --- INGLES (Campos que vêm do seu JSON) ---
+    bio_en = Column(Text)
+    occupation_en = Column(JSON)
+    nicknames_en = Column(JSON)
+    personality_en = Column(JSON)
+    trivia_en = Column(JSON)
+    family_en = Column(JSON)
+    relationships_en = Column(JSON)
+    # <--- O ERRO ESTAVA AQUI (Faltava essa coluna)
+    education_en = Column(JSON)
 
-    # --- NOVAS COLUNAS ---
-    # personality e trivia: Textos longos com parágrafos
-    personality = Column(Text)
-    trivia = Column(Text)
+    # --- PORTUGUES (Campos para tradução futura) ---
+    bio_pt = Column(Text, nullable=True)
+    occupation_pt = Column(JSON, nullable=True)
+    nicknames_pt = Column(JSON, nullable=True)
+    personality_pt = Column(JSON, nullable=True)
+    trivia_pt = Column(JSON, nullable=True)
+    family_pt = Column(JSON, nullable=True)
+    relationships_pt = Column(JSON, nullable=True)
+    education_pt = Column(JSON, nullable=True)  # <--- Adicionado também
 
-    # gallery: Vai guardar a lista de links em formato JSON string (ex: '["url1", "url2"]')
-    gallery = Column(Text)
+    # --- COMUM ---
+    gallery = Column(JSON)
