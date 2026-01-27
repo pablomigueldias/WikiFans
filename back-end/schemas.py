@@ -1,21 +1,33 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import List, Optional, Union
+
 
 class PersonagemBase(BaseModel):
     name: str
-    bio: str
-    image_url: str
+    slug: str
+    image_url: Optional[str] = None
     wiki_link: Optional[str] = None
+    gallery: Optional[List[str]] = []
 
-    occupation: Optional[str] = "Desconhecido"
-    nicknames: Optional[str] = "Nenhum"
-    family: Optional[str] = "Desconhecida"
-    relationships: Optional[str] = "Nenhum"
-    education: Optional[str] = "Não informado"
+    # Inglês
+    bio_en: Optional[str] = None
+    occupation_en: Optional[List[str]] = []
+    nicknames_en: Optional[List[str]] = []
+    personality_en: Optional[List[str]] = []
+    trivia_en: Optional[List[str]] = []
+    family_en: Optional[List[str]] = []
+    relationships_en: Optional[List[str]] = []
+    education_en: Optional[List[str]] = []
 
-    personality: Optional[str] = None
-    trivia: Optional[str] = None
-    gallery: Optional[str] = None
+    # Português
+    bio_pt: Optional[str] = None
+    occupation_pt: Optional[List[str]] = []
+    nicknames_pt: Optional[List[str]] = []
+    personality_pt: Optional[List[str]] = []
+    trivia_pt: Optional[List[str]] = []
+    family_pt: Optional[List[str]] = []
+    relationships_pt: Optional[List[str]] = []
+    education_pt: Optional[List[str]] = []
 
 
 class PersonagemCreate(PersonagemBase):

@@ -1,15 +1,27 @@
 @import "tailwindcss";
 
+
 * {
   box-sizing: border-box;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-@import "tailwindcss";
 
 @theme {
-  --animate-spin-slow: spin 8s linear infinite;
 
+  --color-primary: #FACC15;
+  --color-secondary: #DC2626;
+  --color-accent: #3B82F6;
+  
+  --color-surface: #111827;
+  --color-background: #030712;
+  
+  --color-text-main: #F3F4F6;
+  --color-text-muted: #9CA3AF;
+  --color-border: #1F2937;
+
+
+  --animate-spin-slow: spin 8s linear infinite;
   --animate-scan: scan 4s linear infinite;
 
   --keyframes-scan: {
@@ -27,6 +39,19 @@
   };
 }
 
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-main);
+    
+    background-image: radial-gradient(ellipse at top, #374151 0%, var(--color-surface) 50%, var(--color-background) 100%);
+    background-attachment: fixed;
+    
+    margin: 0;
+    padding: 0;
+  }
+}
+
 @layer utilities {
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -34,22 +59,22 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-track {
-    background: #0f172a;
+    background: var(--color-background);
     border-radius: 10px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
     background: #374151;
     border-radius: 10px;
-    border: 1px solid #0f172a;
+    border: 1px solid var(--color-background);
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #eab308;
+    background: var(--color-primary);
   }
 
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #374151 #0f172a;
+    scrollbar-color: #374151 var(--color-background);
   }
 }
